@@ -43,20 +43,28 @@ export const ZONES = [
           projects: [
             {
               name: 'CEO Tycoon — App Store',
-              image: '/images/placeholder-ceo-tycoon.jpg',
+              icon: '/images/icon-appstore.svg',
+              bgColor: '#0D96F6',
               link: 'https://apps.apple.com/it/app/ceo-tycoon-my-game-studio/id6479244953'
             },
             {
               name: 'CEO Tycoon — Google Play',
-              image: '/images/placeholder-ceo-tycoon.jpg',
+              icon: '/images/icon-googleplay.svg',
+              bgColor: '#01875F',
               link: 'https://play.google.com/store/apps/details?id=com.digivega.ceotycoon0mygamestudio'
             },
             {
               name: 'CEO Tycoon — Steam',
-              image: '/images/placeholder-ceo-tycoon.jpg',
+              icon: '/images/icon-steam.svg',
+              bgColor: '#1b2838',
               link: 'https://store.steampowered.com/app/2945420/CEO_Tycoon_My_Game_Studio/'
             },
-            { name: 'Teknosa Virtual Universe', image: '/images/placeholder-teknosa.jpg', link: null }
+            {
+              name: 'Teknosa Virtual Universe',
+              icon: '/images/teknosa-icon-filled-256.png',
+              bgColor: '#FF6600',
+              link: null
+            }
           ]
         },
         {

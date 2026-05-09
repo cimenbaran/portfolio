@@ -83,12 +83,16 @@ function buildExperience({ companies }) {
 }
 
 function buildProjectThumb(p) {
+  const isIcon = !!p.icon;
+  const cls = isIcon ? 'project-thumb project-thumb--icon' : 'project-thumb';
+  const style = isIcon ? ` style="background:${p.bgColor}"` : '';
   const tag = p.link
-    ? `<a class="project-thumb" href="${p.link}" target="_blank" rel="noopener">`
-    : `<div class="project-thumb">`;
+    ? `<a class="${cls}"${style} href="${p.link}" target="_blank" rel="noopener">`
+    : `<div class="${cls}"${style}>`;
   const close = p.link ? `</a>` : `</div>`;
+  const imgSrc = isIcon ? p.icon : p.image;
   return `${tag}
-    <img src="${p.image}" alt="${p.name}" onerror="this.style.display='none'">
+    <img src="${imgSrc}" alt="${p.name}">
     <div class="project-thumb-label">${p.name}</div>
   ${close}`;
 }

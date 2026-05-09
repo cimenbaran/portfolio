@@ -254,6 +254,10 @@ body {
   height: 100%;
   object-fit: cover;
 }
+.project-thumb--icon img {
+  object-fit: contain;
+  padding: 10%;
+}
 .project-thumb-label {
   position: absolute;
   bottom: 0;
