@@ -1,3 +1,5 @@
+const base = import.meta.env.BASE_URL;
+
 export const ZONES = [
   {
     id: 'hub',
@@ -43,25 +45,25 @@ export const ZONES = [
           projects: [
             {
               name: 'CEO Tycoon — App Store',
-              icon: '/images/icon-appstore.svg',
+              icon: `${base}images/icon-appstore.svg`,
               bgColor: '#0D96F6',
               link: 'https://apps.apple.com/it/app/ceo-tycoon-my-game-studio/id6479244953'
             },
             {
               name: 'CEO Tycoon — Google Play',
-              icon: '/images/icon-googleplay.svg',
+              icon: `${base}images/icon-googleplay.svg`,
               bgColor: '#01875F',
               link: 'https://play.google.com/store/apps/details?id=com.digivega.ceotycoon0mygamestudio'
             },
             {
               name: 'CEO Tycoon — Steam',
-              icon: '/images/icon-steam.svg',
+              icon: `${base}images/icon-steam.svg`,
               bgColor: '#1b2838',
               link: 'https://store.steampowered.com/app/2945420/CEO_Tycoon_My_Game_Studio/'
             },
             {
               name: 'Teknosa Virtual Universe',
-              icon: '/images/teknosa-icon-filled-256.png',
+              icon: `${base}images/teknosa-icon-filled-256.png`,
               bgColor: '#FF6600',
               link: null
             }
