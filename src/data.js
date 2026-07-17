@@ -33,6 +33,42 @@ export const ZONES = [
       type: 'experience',
       companies: [
         {
+          name: 'Eminence Games',
+          role: 'Software Engineer & Game Developer',
+          period: 'Sep 2025 – Current (Freelance)',
+          bullets: [
+            'Created PicGuess — an AI-powered Pictionary-style game for iOS and Android.',
+            'Developed and published Islamic Word, a mobile word puzzle game, on iOS and Android.',
+            'Architected and implemented backend and analytics systems for mobile games.',
+          ],
+          projects: [
+            {
+              name: 'PicGuess — App Store',
+              icon: `${base}images/icon-appstore.svg`,
+              bgColor: '#0D96F6',
+              link: 'https://apps.apple.com/us/app/picguess-guess-the-image/id6740502378'
+            },
+            {
+              name: 'PicGuess — Google Play',
+              icon: `${base}images/icon-googleplay.svg`,
+              bgColor: '#01875F',
+              link: 'https://play.google.com/store/apps/details?id=com.eminencegames.picguess&pli=1'
+            },
+            {
+              name: 'Islamic Word — Google Play',
+              icon: `${base}images/islamic-word-icon.svg`,
+              bgColor: '#01875F',
+              link: 'https://eminence.games/#games'
+            },
+            {
+              name: 'Teknosa Virtual Universe',
+              icon: `${base}images/teknosa-icon-filled-256.png`,
+              bgColor: '#FF6600',
+              link: null
+            }
+          ]
+        },
+        {
           name: 'Digivega',
           role: 'Unity & Unreal Developer',
           period: 'Sep 2023 – Jun 2024',
