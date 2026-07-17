@@ -59,12 +59,6 @@ export const ZONES = [
               icon: `${base}images/islamic-word-icon.svg`,
               bgColor: '#01875F',
               link: 'https://eminence.games/#games'
-            },
-            {
-              name: 'Teknosa Virtual Universe',
-              icon: `${base}images/teknosa-icon-filled-256.png`,
-              bgColor: '#FF6600',
-              link: null
             }
           ]
         },
