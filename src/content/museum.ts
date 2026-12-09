@@ -643,6 +643,10 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
   },
   clearframe: {
     title: museumLocations.clearframe.name,
+    logo: {
+      src: assetUrl('exhibits/clearframe-logo.png'),
+      alt: 'ClearFrame logo',
+    },
     media: installationStill(
       'clearframe',
       'A miniature pavilion beneath a bronze arc in the ClearFrame exhibit',

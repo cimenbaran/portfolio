@@ -606,6 +606,22 @@ test('shows local project media and keeps the career exhibits text-only', async 
   await expect(
     panel.getByRole('link', { name: 'Frostline Games website' }),
   ).toHaveAttribute('href', 'https://frostline.games/en/');
+
+  await page.goto('/#/project/clearframe');
+  const logo = panel.getByRole('img', { name: 'ClearFrame logo', exact: true });
+  await expect(logo).toHaveAttribute(
+    'src',
+    /\/assets\/exhibits\/clearframe-logo\.png/,
+  );
+  await expect
+    .poll(() =>
+      logo.evaluate((element: HTMLImageElement) => element.naturalWidth),
+    )
+    .toBe(128);
+  await expect(panel.locator('figure img')).toHaveAttribute(
+    'src',
+    /clearframe-installation\.jpg/,
+  );
 });
 
 test('keeps the landscape masthead inside both display cutouts', async ({

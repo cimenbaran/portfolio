@@ -50,9 +50,20 @@ export function ExhibitPanel({
         aria-label="Exhibit case study"
         tabIndex={0}
       >
-        <h1 ref={titleRef} tabIndex={-1} id={titleId}>
-          {exhibit.title}
-        </h1>
+        <div className={exhibit.logo ? 'museum-exhibit__heading' : undefined}>
+          {exhibit.logo && (
+            <img
+              className="museum-exhibit__logo"
+              src={exhibit.logo.src}
+              alt={exhibit.logo.alt}
+              width={128}
+              height={128}
+            />
+          )}
+          <h1 ref={titleRef} tabIndex={-1} id={titleId}>
+            {exhibit.title}
+          </h1>
+        </div>
         {exhibit.status && (
           <p className="museum-exhibit__status">{exhibit.status}</p>
         )}

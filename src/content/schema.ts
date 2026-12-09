@@ -15,6 +15,7 @@ export interface MuseumExhibit {
   tags?: readonly string[];
   status?: string;
   related?: readonly ProjectId[];
+  logo?: { src: string; alt: string };
   sections: { title: string; body: string }[];
   diagram?: {
     title: string;
