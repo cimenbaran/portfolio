@@ -180,11 +180,8 @@ export function MuseumNavigator({
           >
             <div className="museum-about__experience-head">
               <h4 id={`${id}-experience`}>Work experience</h4>
-              <button
-                type="button"
-                onClick={() => onNavigate('professional-history')}
-              >
-                View full history
+              <button type="button" onClick={() => onNavigate('software')}>
+                Explore work exhibits
               </button>
             </div>
             <ul className="museum-about__roles">

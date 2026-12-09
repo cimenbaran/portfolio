@@ -211,7 +211,7 @@ if (!versionsOnly) {
 }
 const versions = {};
 for (const file of (await readdir(publicAssets, { recursive: true })).sort()) {
-  if (!/\.(glb|hdr|jpg|mp3|webp)$/.test(file)) continue;
+  if (!/\.(gif|glb|hdr|jpg|mp3|png|webp)$/.test(file)) continue;
   versions[file.split('\\').join('/')] = createHash('sha256')
     .update(await readFile(join(publicAssets, file)))
     .digest('hex')

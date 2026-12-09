@@ -108,11 +108,13 @@ test('uses the same museum on supported desktop browsers', async ({
   await expect(
     history.getByText('Magnolia Games', { exact: true }),
   ).toBeVisible();
-  await history.getByRole('button', { name: 'View full history' }).click();
+  await history.getByRole('button', { name: 'Explore work exhibits' }).click();
   await expect(page.locator(ready)).toHaveAttribute(
     'data-location',
-    'professional-history',
+    'software',
   );
+  await page.getByRole('button', { name: 'Gaming', exact: true }).click();
+  await expect(page.locator(ready)).toHaveAttribute('data-location', 'gaming');
   await expect(
     page.getByRole('heading', {
       name: 'Magnolia Games · Junior Game Developer',
@@ -519,7 +521,7 @@ test('the static HTML includes every district, project, and professional role', 
   const response = await request.get('/');
   expect(response.ok()).toBe(true);
   const html = await response.text();
-  expect(projectIds).toHaveLength(18);
+  expect(projectIds).toHaveLength(20);
   for (const location of [...districtIds, ...projectIds]) {
     expect(html).toContain(museumLocations[location].path);
   }
@@ -534,6 +536,76 @@ test('the static HTML includes every district, project, and professional role', 
   ]) {
     expect(html).toContain(role);
   }
+});
+
+test('shows local project media and keeps the career exhibits text-only', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chrome');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/district/software');
+  const panel = page.getByRole('complementary');
+  for (const career of [
+    'full-stack-development',
+    'gaming',
+    'startup',
+  ] as const) {
+    await page
+      .getByRole('button', { name: museumLocations[career].name, exact: true })
+      .click();
+    await expect(
+      panel.getByRole('heading', {
+        name: museumLocations[career].name,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(panel.locator('img')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Close exhibit' }).click();
+    await expect(page.locator(ready)).toHaveAttribute(
+      'data-location',
+      'software',
+    );
+  }
+  await expect(
+    page.getByRole('button', { name: 'DotSpot', exact: true }),
+  ).toHaveCount(0);
+
+  const files = {
+    teknosa: 'teknosa-virtual-world.jpg',
+    frostline: 'frostline-hotda-logo.png',
+    education: 'ucl-logo.jpg',
+    'ct-segmentation': 'ct-segmentation-scan-mask.png',
+    dotspot: 'dotspot-logo.png',
+    'gaze-eeg': 'gaze-eeg-demo-still.jpg',
+  };
+  const image = panel.locator('figure img');
+  for (const [project, file] of Object.entries(files)) {
+    await page.goto(`/#/project/${project}`);
+    await expect(page.locator(ready)).toHaveAttribute('data-location', project);
+    await expect
+      .poll(() =>
+        image.evaluate((element: HTMLImageElement) => ({
+          path: new URL(element.src).pathname,
+          loaded: element.complete && element.naturalWidth > 0,
+        })),
+      )
+      .toEqual({ path: `/assets/exhibits/${file}`, loaded: true });
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect
+    .poll(() =>
+      image.evaluate((element: HTMLImageElement) => ({
+        path: new URL(element.currentSrc || element.src).pathname,
+        width: element.complete ? element.naturalWidth : 0,
+      })),
+    )
+    .toEqual({ path: '/assets/exhibits/gaze-eeg-demo.gif', width: 800 });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/project/frostline');
+  await expect(
+    panel.getByRole('link', { name: 'Frostline Games website' }),
+  ).toHaveAttribute('href', 'https://frostline.games/en/');
 });
 
 test('keeps the landscape masthead inside both display cutouts', async ({

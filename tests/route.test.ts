@@ -21,6 +21,10 @@ describe('museum deep links', () => {
     expect(readLocation('')).toBe('plaza');
   });
 
+  it('takes older Professional History links to the software district', () => {
+    expect(readLocation('#/project/professional-history')).toBe('software');
+  });
+
   it('returns from a project through its physical gallery', () => {
     const path = museumLocations.exhibit.path;
     expect(parentOf(readLocation(path))).toBe('gallery');

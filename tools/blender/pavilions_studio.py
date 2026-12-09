@@ -31,8 +31,9 @@ GRAPHICS_ANCHORS = {
     "ceo-tycoon": (5.73, 1.4, 2.26),
 }
 SOFTWARE_ANCHORS = {
-    "professional-history": (-3.50, 2.70, 2.75),
-    "dotspot": (3.90, 2.70, 2.42),
+    "full-stack-development": (-5.10, 2.86, 2.75),
+    "gaming": (0, 3.30, 2.62),
+    "startup": (5.10, 2.86, 2.67),
 }
 
 
@@ -402,9 +403,9 @@ def graphics_interior(mesh):
     ceo_display(mesh)
 
 
-def history_display(mesh):
-    x, y, _ = SOFTWARE_ANCHORS["professional-history"]
-    plinth(mesh, (x, y), 4.70, 2.75, "PROFESSIONAL HISTORY")
+def full_stack_display(mesh):
+    x, y, _ = SOFTWARE_ANCHORS["full-stack-development"]
+    plinth(mesh, (x, y), 4.48, 2.75, "FULL-STACK DEVELOPMENT")
     # Layered machined chassis expose what reads as internal bus and routing hardware.
     for index in range(3):
         px = x - 1.43 + index * 1.43
@@ -434,24 +435,66 @@ def history_display(mesh):
     mesh.box("warm", (x, y + 0.891, 1.147), (3.77, 0.015, 0.015))
 
 
-def dotspot_display(mesh):
-    x, y, _ = SOFTWARE_ANCHORS["dotspot"]
-    plinth(mesh, (x, y), 4.62, 2.74, "DOTSPOT")
-    # An exposed assembly routes a signal between a source, a service cluster, and viewers.
-    sites = [(-1.63, -0.45, 1.42), (-0.91, -0.04, 1.67), (-0.23, -0.48, 1.77),
-             (-0.24, 0.31, 2.11), (0.42, -0.37, 1.70), (0.43, 0.35, 2.05),
-             (1.14, -0.33, 1.68), (1.48, 0.34, 1.81), (1.82, -0.04, 1.47)]
-    points = [(x + dx, y + dy, z) for dx, dy, z in sites]
-    links = ((0, 1), (1, 2), (1, 3), (2, 3), (2, 4), (3, 5), (4, 5), (4, 6), (5, 7), (6, 7), (6, 8), (7, 8))
-    for index, target in links:
-        a, b = points[index], points[target]
-        mesh.tube("brass" if index % 3 else "ink", [a, b], 0.024, sides=8)
-    for index, (px, py, pz) in enumerate(points):
-        beam(mesh, "track", (px, py, 1.11), (px, py, pz), 0.022)
-        mesh.slab("brass_dark", octagon((px, py), 0.24, 0.24, 0.053), 1.09, 1.133)
-        size = 0.174 if index in (3, 5) else 0.11
-        pebble(mesh, "enamel" if index in (0, 8) else "ivory", (px, py, pz), (size, size, size))
-        pebble(mesh, "mint", (px, py, pz + size + 0.005), (0.035, 0.028, 0.032))
+def gaming_display(mesh):
+    x, y, _ = SOFTWARE_ANCHORS["gaming"]
+    plinth(mesh, (x, y), 4.42, 2.75, "GAMING")
+    # Two test benches frame a small blockout with stepped platforms and a route ribbon.
+    for side in (-1, 1):
+        px = x + side * 1.26
+        mesh.slab("dark", octagon((px, y + 0.54), 1.70, 0.77, 0.11), 1.092, 1.17)
+        mesh.box("track", (px, y + 0.62, 1.40), (0.20, 0.19, 0.47))
+        mesh.box("brass_dark", (px, y + 0.57, 1.97), (1.78, 0.16, 0.99))
+        mesh.box("enamel", (px, y + 0.483, 1.97), (1.66, 0.025, 0.87))
+        for index in range(4):
+            tick_x = px - 0.57 + index * 0.34
+            mesh.box("track", (tick_x, y + 0.466, 1.97), (0.016, 0.012, 0.55))
+        for index in range(3):
+            tick_z = 1.73 + index * 0.22
+            mesh.box("track", (px, y + 0.466, tick_z), (1.36, 0.012, 0.016))
+        trace = [
+            (px - 0.68, y + 0.45, 1.80),
+            (px - 0.36, y + 0.45, 2.05),
+            (px - 0.06, y + 0.45, 1.92 + 0.08 * side),
+            (px + 0.26, y + 0.45, 2.13 - 0.04 * side),
+            (px + 0.65, y + 0.45, 2.01 + 0.09 * side),
+        ]
+        mesh.tube("mint" if side == -1 else "warm", trace, 0.017, sides=6)
+    mesh.slab("brass_dark", octagon((x, y - 0.47), 3.90, 1.37, 0.18), 1.094, 1.14)
+    mesh.slab("track", octagon((x, y - 0.47), 3.81, 1.27, 0.17), 1.14, 1.182)
+    for dx, dy, width, depth, height in (
+        (-1.34, -0.53, 0.78, 0.72, 1.40),
+        (-0.46, -0.23, 0.92, 0.52, 1.58),
+        (0.38, -0.52, 0.77, 0.69, 1.40),
+        (1.26, -0.29, 0.75, 0.61, 1.69),
+    ):
+        outline = octagon((x + dx, y + dy), width, depth, 0.09)
+        mesh.slab("enamel", outline, 1.18, height - 0.028)
+        mesh.slab("ivory", outline, height - 0.028, height)
+    ribbon = [(x - 1.53, y - 0.77, 1.434), (x - 0.50, y - 0.38, 1.594),
+              (x + 0.40, y - 0.63, 1.424), (x + 1.28, y - 0.47, 1.711)]
+    mesh.tube("warm", ribbon, 0.019, sides=6)
+
+
+def startup_display(mesh):
+    x, y, _ = SOFTWARE_ANCHORS["startup"]
+    plinth(mesh, (x, y), 4.44, 2.75, "STARTUP")
+    # Open rooms and a raised tracking path suggest an architectural tour.
+    mesh.slab("brass_dark", octagon((x, y), 3.93, 1.92, 0.17), 1.092, 1.165)
+    mesh.slab("concrete", octagon((x, y), 3.79, 1.78, 0.16), 1.166, 1.233)
+    for left, right in ((-1.70, -0.61), (-0.57, 0.56), (0.60, 1.70)):
+        mid = (left + right) * 0.5
+        mesh.box("graphite", (x + mid, y + 0.707, 1.47), (right - left, 0.073, 0.47))
+        mesh.box("enamel", (x + mid, y + 0.665, 1.687), (right - left - 0.08, 0.035, 0.052))
+        mesh.box("track", (x + left, y + 0.32, 1.45), (0.068, 0.77, 0.43))
+        mesh.box("ivory", (x + mid - 0.06, y + 0.32, 1.342), (0.54, 0.30, 0.21))
+    mesh.box("track", (x + 1.70, y + 0.32, 1.45), (0.068, 0.77, 0.43))
+    route = [(x - 1.56, y - 0.57, 1.36), (x - 1.16, y - 0.26, 1.40),
+             (x - 0.21, y - 0.33, 1.54), (x + 0.42, y - 0.15, 1.70),
+             (x + 1.15, y - 0.24, 1.85), (x + 1.51, y + 0.38, 1.91)]
+    mesh.tube("brass", route, 0.025, sides=8)
+    for px, py, pz in route[1::2]:
+        beam(mesh, "track", (px, py, 1.24), (px, py, pz), 0.019)
+        pebble(mesh, "mint", (px, py, pz), (0.077, 0.077, 0.077))
 
 
 def software_interior(mesh):
@@ -463,29 +506,31 @@ def software_interior(mesh):
         if index % 3 == 1:
             mesh.box("white", (x - 0.053, 0.21, 4.276), (0.027, 11.06, 0.022))
     mesh.box("dark", (0, 6.24, 2.48), (16.94, 0.37, 4.25))
-    for side, label, subtitle in (
-        (-1, "PROFESSIONAL HISTORY", "TRENDYOL  /  KOÇFINANS"),
-        (1, "DOTSPOT", "LIVESTREAMING MARKETPLACE PROTOTYPE"),
+    for index in range(15):
+        x = (index - 7) * 1.085
+        mesh.box("concrete", (x, 5.986, 2.45), (1.065, 0.29, 4.13))
+    for project, label, subtitle, size in (
+        ("full-stack-development", "FULL-STACK DEVELOPMENT", "KOÇFINANS  /  TRENDYOL", 0.28),
+        ("gaming", "GAMING", "MAGNOLIA GAMES  /  FROSTLINE GAMES  /  DIGIVEGA", 0.34),
+        ("startup", "STARTUP", "CLEARFRAME", 0.34),
     ):
-        center = side * 3.97
-        for index in range(7):
-            x = center - 3.2 + index * 1.08
-            mesh.box("concrete", (x, 5.986, 2.45), (1.062, 0.29, 4.13))
-        mesh.box("track", (center, 5.765, 3.17), (5.53, 0.18, 1.25))
-        mesh.lettering("sign", label, (center, 5.671, 3.24), 0.33,
+        center = SOFTWARE_ANCHORS[project][0]
+        mesh.box("dark", (center, 5.765, 3.17), (4.70, 0.18, 1.25))
+        mesh.lettering("sign", label, (center, 5.671, 3.24), size,
                        spacing=1.17, depth=0.007, align="CENTER")
-        mesh.lettering("ink", subtitle, (center, 5.670, 2.913), 0.124,
+        mesh.lettering("ink", subtitle, (center, 5.670, 2.913), 0.115,
                        spacing=1.15, depth=0.003, align="CENTER")
-        mesh.box("brass", (center, 5.665, 2.708), (5.19, 0.026, 0.020))
-        for x in (center - 3.73, center + 3.73):
-            mesh.box("track", (x, 5.72, 2.45), (0.18, 0.60, 4.10))
-            mesh.box("warm", (x + 0.058, 5.408, 2.44), (0.014, 0.018, 4.03))
+        mesh.box("brass", (center, 5.665, 2.708), (4.37, 0.026, 0.020))
+    for x in (-7.78, -2.55, 2.55, 7.78):
+        mesh.box("track", (x, 5.72, 2.45), (0.18, 0.60, 4.10))
+        mesh.box("warm", (x + 0.058, 5.408, 2.44), (0.014, 0.018, 4.03))
     for x in (-7.5, 7.5):
         mesh.box("dark", (x, -1.17, 0.59), (0.74, 3.3, 0.47))
         mesh.box("track", (x, -1.17, 0.88), (0.77, 3.41, 0.16))
         mesh.box("brass_dark", (x, -1.17, 0.796), (0.748, 3.38, 0.026))
-    history_display(mesh)
-    dotspot_display(mesh)
+    full_stack_display(mesh)
+    gaming_display(mesh)
+    startup_display(mesh)
 
 
 def marker(name, position):
@@ -567,7 +612,7 @@ def render_previews(slug, palette, directory, fast):
         ("exterior", (17.4, -24.8, 11.3), (0, 0, 3.2), 41),
         ("interior", (0.0, -5.20, 2.42), (0, 2.58, 2.18), 15.8 if slug == "graphics" else 20),
         ("exhibit", (0.0, 0.08, 2.23), (1.92, 4.15, 1.74), 36) if slug == "graphics"
-        else ("exhibit", (1.075, -0.74, 2.28), (-3.50, 2.70, 1.84), 32),
+        else ("exhibit", (-1.35, -0.74, 2.28), (-5.10, 2.86, 1.84), 32),
     ]
     for view, origin, target, focal_length in views:
         camera.location = origin

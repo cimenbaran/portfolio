@@ -4,15 +4,8 @@ import { chromium } from '@playwright/test';
 const frames = {
   about: [38, 128, 960, 652],
   'image-deblurring': [124, 171, 790, 578],
-  'ct-segmentation': [128, 147, 920, 632],
-  teknosa: [0, 252, 967, 648],
-  frostline: [105, 250, 830, 600],
   'gaussian-splatting': [56, 258, 867, 642],
-  'professional-history': [0, 155, 1005, 727],
   clearframe: [78, 128, 897, 650],
-  dotspot: [132, 135, 889, 670],
-  'gaze-eeg': [126, 178, 888, 606],
-  education: [169, 164, 869, 619],
 };
 
 const requested = process.argv.slice(2);

@@ -1,6 +1,6 @@
 # The Engineering Museum
 
-Baran Çimen’s interactive engineering portfolio. A ground-level arrival opens into an explorable campus with six pavilions and 18 exhibits spanning graphics, software systems, AI, product engineering, and research.
+Baran Çimen’s interactive engineering portfolio. A ground-level arrival opens into an explorable campus with six pavilions and 20 exhibits spanning graphics, software systems, AI, product engineering, and research.
 
 ## Run locally
 

@@ -21,7 +21,7 @@ export interface MuseumExhibit {
     steps: readonly string[];
     caption: string;
   };
-  media?: { src: string; alt: string; caption?: string };
+  media?: { src: string; alt: string; caption?: string; still?: string };
   links?: MuseumLink[];
   demo?: DemoManifest;
 }

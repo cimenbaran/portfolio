@@ -39,13 +39,14 @@ describe('museum search', () => {
 
   it('finds roles and academic projects from the CV through search', () => {
     expect(searchMuseum(entries, 'magnolia publisher')[0]).toMatchObject({
-      scene: 'professional-history',
+      scene: 'gaming',
     });
     expect(
       searchMuseum(entries, 'co-founder & software engineer clearframe'),
-    ).toContainEqual(
-      expect.objectContaining({ scene: 'professional-history' }),
-    );
+    ).toContainEqual(expect.objectContaining({ scene: 'startup' }));
+    expect(searchMuseum(entries, 'trendyol angular')[0]).toMatchObject({
+      scene: 'full-stack-development',
+    });
     expect(searchMuseum(entries, 'warp full duplex')[0]).toMatchObject({
       scene: 'full-duplex-mac',
     });
@@ -70,14 +71,16 @@ describe('collection metadata', () => {
 
   it('lists cross-district projects in Software & Systems without duplicating them', () => {
     expect(districtProjects.software).toEqual([
-      'professional-history',
+      'full-stack-development',
+      'gaming',
+      'startup',
       'frostline',
-      'dotspot',
       'cloud-file-storage',
       'full-duplex-mac',
     ]);
     expect(museumLocations.frostline.parent).toEqual('graphics');
     expect(museumLocations.dotspot.parent).toEqual('product');
+    expect(districtProjects.product).toContain('dotspot');
     expect(entries.filter((entry) => entry.scene === 'frostline')).toHaveLength(
       1,
     );

@@ -1,7 +1,8 @@
 import { assetUrl } from '../runtime/assets';
+import { careerExhibits } from './career-exhibits';
 import { createMuseumContact } from './contact';
 import { cvProjects } from './cv-projects';
-import { professionalExperience } from './experience';
+import { careerExhibitIds } from './experience';
 import type { MuseumExhibit } from './schema';
 
 export const museumLocations = {
@@ -42,7 +43,8 @@ export const museumLocations = {
     kind: 'district',
     path: '#/district/software',
     name: 'Software & Systems Engineering Center',
-    description: 'Backend engineering and networked software systems.',
+    description:
+      'Work in full-stack engineering, games, and startups, plus networked systems projects.',
     action: 'Visit Software & Systems',
     parent: 'plaza',
   },
@@ -152,12 +154,29 @@ export const museumLocations = {
     action: 'View the exhibit',
     parent: 'graphics',
   },
-  'professional-history': {
+  'full-stack-development': {
     kind: 'project',
-    path: '#/project/professional-history',
-    name: 'Professional History',
+    path: '#/project/full-stack-development',
+    name: 'Full-Stack Development',
+    description: 'Software engineering at KocFinans and Trendyol.',
+    action: 'View the exhibit',
+    parent: 'software',
+  },
+  gaming: {
+    kind: 'project',
+    path: '#/project/gaming',
+    name: 'Gaming',
     description:
-      'Seven roles in software, games, entrepreneurship, and teaching.',
+      'Game development at Magnolia Games, Frostline Games, and Digivega.',
+    action: 'View the exhibit',
+    parent: 'software',
+  },
+  startup: {
+    kind: 'project',
+    path: '#/project/startup',
+    name: 'Startup',
+    description:
+      'Co-founding ClearFrame and building its virtual tour software.',
     action: 'View the exhibit',
     parent: 'software',
   },
@@ -254,9 +273,8 @@ export const districtProjects: Record<DistrictId, readonly ProjectId[]> = {
     'procedural-mesh-generation',
   ],
   software: [
-    'professional-history',
+    ...careerExhibitIds,
     'frostline',
-    'dotspot',
     'cloud-file-storage',
     'full-duplex-mac',
   ],
@@ -326,6 +344,7 @@ export const exhibit: MuseumExhibit = {
 };
 
 export const projectContent: Record<ProjectId, MuseumExhibit> = {
+  ...careerExhibits,
   ...cvProjects,
   exhibit,
   about: {
@@ -364,7 +383,7 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
       },
     ],
     links: contactLinks,
-    related: ['professional-history', 'education', 'exhibit'],
+    related: [...careerExhibitIds, 'education', 'exhibit'],
   },
   'image-deblurring': {
     title: museumLocations['image-deblurring'].name,
@@ -407,10 +426,10 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
   },
   'ct-segmentation': {
     title: museumLocations['ct-segmentation'].name,
-    media: installationStill(
-      'ct-segmentation',
-      'Stacked glowing cross-sections on the CT Segmentation exhibit plinth',
-    ),
+    media: {
+      src: assetUrl('exhibits/ct-segmentation-scan-mask.png'),
+      alt: 'An axial chest CT slice beside its binary segmentation mask',
+    },
     summary: 'Medical image segmentation research on CT scans.',
     description:
       'Segmentation identifies a structure by assigning it a mask across an image or volume. This case study covers the evaluation problem for CT imaging.',
@@ -438,10 +457,12 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
   },
   teknosa: {
     title: museumLocations.teknosa.name,
-    media: installationStill(
-      'teknosa',
-      'Four framed waveform displays on the Teknosa Virtual World exhibit plinth',
-    ),
+    media: {
+      src: assetUrl('exhibits/teknosa-virtual-world.jpg'),
+      alt: 'Teknosa Sanal Evren poster with two avatars, portal scenes, and VR, web, and mobile labels',
+      caption:
+        'Teknosa’s Sanal Evren launch artwork, published by Perakende.org.',
+    },
     summary:
       'A virtual retail experience that ran in the browser on desktop and mobile.',
     description:
@@ -542,10 +563,11 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
   },
   frostline: {
     title: museumLocations.frostline.name,
-    media: installationStill(
-      'frostline',
-      'A white mountain model mounted on the Frostline exhibit plinth',
-    ),
+    media: {
+      src: assetUrl('exhibits/frostline-hotda-logo.png'),
+      alt: 'Heroes of the Dark Ages logo in gold with moon and sun symbols',
+      caption: 'Logo by Frostline Games.',
+    },
     summary:
       'Gameplay and networking work on a multiplayer online battle arena (MOBA) in Unreal Engine 5.',
     description:
@@ -576,7 +598,10 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
         body: 'Baran worked at Frostline Games as an Unreal Engine Developer from December 2022 to May 2023.',
       },
     ],
-    related: ['ceo-tycoon', 'opengl-fps', 'professional-history'],
+    links: [
+      { label: 'Frostline Games website', href: 'https://frostline.games/en/' },
+    ],
+    related: ['ceo-tycoon', 'opengl-fps', 'gaming'],
   },
   'gaussian-splatting': {
     title: museumLocations['gaussian-splatting'].name,
@@ -615,38 +640,6 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
       caption: 'Conceptual overview of the reconstruction pipeline.',
     },
     related: ['exhibit', 'teknosa', 'education'],
-  },
-  'professional-history': {
-    title: museumLocations['professional-history'].name,
-    media: installationStill(
-      'professional-history',
-      'Three server-rack models in the Professional History exhibit',
-    ),
-    summary:
-      'Seven roles spanning enterprise software, games, virtual tours, and undergraduate teaching.',
-    description:
-      'Baran began in teaching and enterprise software before moving into game development, multiplayer engineering, and virtual tours. His roles included maintaining production services, shipping commercial games, and co-founding ClearFrame.',
-    tags: [
-      'Trendyol',
-      'KocFinans',
-      'Angular',
-      '.NET',
-      'Go',
-      'SQL',
-      'Microservices',
-      'Backend',
-      'Full-Stack',
-    ],
-    sections: professionalExperience.map(
-      ({ employer, title, dates, employment, summary }) => ({
-        title: `${employer} · ${title}`,
-        body: `${dates}${employment ? ` · ${employment}` : ''}. ${summary}`,
-      }),
-    ),
-    related: [
-      ...professionalExperience.flatMap(({ related }) => related ?? []),
-      'education',
-    ],
   },
   clearframe: {
     title: museumLocations.clearframe.name,
@@ -687,14 +680,14 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
       },
       { label: 'ClearFrame portfolio', href: 'https://clearframe.co/' },
     ],
-    related: ['teknosa', 'dotspot'],
+    related: ['teknosa', 'dotspot', 'startup'],
   },
   dotspot: {
     title: museumLocations.dotspot.name,
-    media: installationStill(
-      'dotspot',
-      'Two illuminated phone mockups on the DotSpot exhibit plinth',
-    ),
+    media: {
+      src: assetUrl('exhibits/dotspot-logo.png'),
+      alt: 'The DotSpot wordmark in orange with a red map pin',
+    },
     summary: 'A marketplace concept for shopping during live broadcasts.',
     description:
       'DotSpot explored how a shopper could discover a live broadcast, watch it, and interact with a marketplace in the same product.',
@@ -718,14 +711,16 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
         body: 'The stream and marketplace have different operational needs. The architecture lets the video provider handle playback while the product services manage commerce and application state.',
       },
     ],
-    related: ['clearframe', 'professional-history', 'frostline'],
+    related: ['clearframe', 'startup', 'full-stack-development'],
   },
   'gaze-eeg': {
     title: museumLocations['gaze-eeg'].name,
-    media: installationStill(
-      'gaze-eeg',
-      'A headset model backed by a waveform in the Gaze + EEG exhibit',
-    ),
+    media: {
+      src: assetUrl('exhibits/gaze-eeg-demo.gif'),
+      still: assetUrl('exhibits/gaze-eeg-demo-still.jpg'),
+      alt: 'A person wearing a VR headset faces a monitor showing a blue virtual room',
+      caption: 'VR interaction demonstration from the project’s LinkedIn post.',
+    },
     summary:
       'A UCL MSc dissertation on hands-free target selection in virtual reality using eye tracking and EEG.',
     description:
@@ -785,10 +780,10 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
   },
   education: {
     title: museumLocations.education.name,
-    media: installationStill(
-      'education',
-      'UCL and Sabancı University display plaques in the Education exhibit',
-    ),
+    media: {
+      src: assetUrl('exhibits/ucl-logo.jpg'),
+      alt: 'University College London logo',
+    },
     summary:
       'Computer graphics and vision at UCL, and Computer Science and Engineering at Sabancı University.',
     description:

@@ -69,29 +69,24 @@ export const exhibits: Partial<Record<ProjectId, Position>> = {
   'ceo-tycoon': [5.73, 2.26, -1.4],
   frostline: [-1.8, 2.43, -4.15],
   'gaussian-splatting': [1.92, 2.6, -4.15],
-  'professional-history': [-3.5, 2.75, -2.7],
+  'full-stack-development': [-5.1, 2.75, -2.86],
+  gaming: [0, 2.62, -3.3],
+  startup: [5.1, 2.67, -2.86],
   clearframe: [-3.85, 1.65, -2.85],
   dotspot: [4, 1.65, -2.85],
   'gaze-eeg': [-4.2, 1.68, -1.4],
   education: [4.2, 1.68, -1.4],
 };
 
-const crossLinks: Partial<
-  Record<DistrictId, Partial<Record<ProjectId, Position>>>
-> = {
-  software: { dotspot: [3.9, 2.42, -2.7] },
-};
-
 export function exhibitPosition(project: ProjectId, district: DistrictId) {
-  if (districtOf(project) === district) return exhibits[project];
-  return crossLinks[district]?.[project];
+  return districtOf(project) === district ? exhibits[project] : undefined;
 }
 
 const landscapeRoomViews: Record<DistrictId, View> = {
   gallery: { eye: [0.45, 3.2, 1.25], aim: [-2.25, 3.05, -8] },
   ai: { eye: [0, 2.3, 5.11], aim: [0, 2.14, -2], fov: 54 },
   graphics: { eye: [0, 2.45, 5.27], aim: [0, 2.04, -2], fov: 65 },
-  software: { eye: [0, 2.35, 5.15], aim: [0, 1.98, -2.3], fov: 53 },
+  software: { eye: [0, 2.35, 5.15], aim: [0, 1.98, -2.3], fov: 64 },
   product: { eye: [0, 2.27, 4.96], aim: [0, 2.06, -2.13], fov: 52 },
   research: { eye: [0, 2.28, 5.0], aim: [0, 2.75, -1.8], fov: 57 },
 };
@@ -114,7 +109,7 @@ const portraitRoomViews: Record<
   software: {
     eye: [0, 2.32, 5.36],
     aim: [0.12, 1.66, -2.72],
-    horizontalFov: 75,
+    horizontalFov: 92,
   },
   product: {
     eye: [0, 2.3, 5.32],
@@ -159,17 +154,9 @@ export function locationView(location: MuseumLocation, aspect: number): View {
   const bespoke: Partial<Record<ProjectId, View>> = portrait
     ? {
         teknosa: { eye: [-3.25, 2.37, 4.55], aim: [-5.77, 0.65, -1.5] },
-        'professional-history': {
-          eye: [-2.25, 2.42, 3.3],
-          aim: [-3.5, 0.76, -2.78],
-        },
       }
     : {
         frostline: { eye: [-2.1, 2.4, 1.85], aim: [-0.62, 1.91, -4.2] },
-        'professional-history': {
-          eye: [-2.2, 2.29, 3.33],
-          aim: [-2.13, 1.98, -2.86],
-        },
       };
   const override = bespoke[location];
   return worldView(

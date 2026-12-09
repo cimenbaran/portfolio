@@ -1,5 +1,8 @@
 import { createMuseumContact } from './contact';
-import { professionalExperience } from './experience';
+import {
+  rolesForCareerExhibit,
+  rolesOutsideCareerExhibits,
+} from './experience';
 import {
   districtIds,
   districtProjects,
@@ -30,9 +33,13 @@ function exhibitsMarkup() {
         ...exhibits.map((project) => {
           const projectPath = htmlText(museumLocations[project].path);
           const { title, summary } = projectContent[project];
+          const experience =
+            project === 'about'
+              ? rolesOutsideCareerExhibits
+              : rolesForCareerExhibit(project);
           const roles =
-            project === 'professional-history'
-              ? `<ul>${professionalExperience
+            experience.length > 0
+              ? `<ul>${experience
                   .map(
                     ({ employer, title, dates }) =>
                       `<li>${htmlText(title)} · ${htmlText(employer)} · ${htmlText(dates)}</li>`,

@@ -184,7 +184,7 @@ function software(): Mechanism {
   moving.box('cool', [0, 0.131, 0.064], [0.203, 0.029, 0.015]);
   return {
     name: 'Software Center routing indicator',
-    position: [-3.5, 1.185, -1.474],
+    position: [-5.1, 1.185, -1.634],
     radius: 2.07,
     stationary,
     moving,

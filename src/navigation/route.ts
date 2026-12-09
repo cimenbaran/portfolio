@@ -7,6 +7,7 @@ const routes = new Map<string, MuseumLocation>(
     location,
   ]),
 );
+routes.set('#/project/professional-history', 'software');
 
 export function readLocation(hash: string): MuseumLocation {
   return routes.get(hash) ?? 'plaza';

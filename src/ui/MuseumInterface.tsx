@@ -234,6 +234,7 @@ export function MuseumInterface({
         <ExhibitPanel
           key={scene}
           project={scene}
+          reducedMotion={reducedMotion}
           onBack={onBack}
           onNavigate={travel}
         />

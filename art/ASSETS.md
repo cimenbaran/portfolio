@@ -17,6 +17,16 @@
 
 The case-study objects visualize project concepts. Project footage and professional evidence use verified source links. The local `references/` directory holds the user-supplied visual direction.
 
+## Project media
+
+- `teknosa-virtual-world.jpg` reproduces the supplied launch artwork as a local JPEG. [Perakende’s Teknosa launch coverage](https://perakende.org/teknosa-ile-digivegadan-sanal-evren-konsepti/)
+- `frostline-hotda-logo.png` is the Heroes of the Dark Ages logo from Frostline Games. [Frostline Games press center](https://frostline.games/en/press-center/)
+- `ucl-logo.jpg` uses UCL’s full-name logo on dark purple. [UCL logo guidelines](https://www.ucl.ac.uk/brand-and-experience/brand/visual-guidelines/logo/logo-guidelines)
+- `gaze-eeg-demo.gif` is the original 70-frame animation supplied from LinkedIn. `gaze-eeg-demo-still.jpg` is a frame from that animation for reduced motion.
+- `ct-segmentation-scan-mask.png` and `dotspot-logo.png` are the original PNGs supplied for the CT Segmentation and DotSpot exhibits.
+
+## Audio
+
 The original score, fountain, and navigation cues are synthesized locally. Run `python3 tools/build-audio.py` with NumPy and FFmpeg, then use `npm run assets:build -- --versions-only` to refresh the audio fingerprints. The five MP3s total about 815 KB and load after visitors enable sound.
 
 ## Reproduction

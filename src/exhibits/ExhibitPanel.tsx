@@ -10,12 +10,14 @@ import { DemoLauncher } from './demo/DemoLauncher';
 
 interface ExhibitPanelProps {
   project: ProjectId;
+  reducedMotion: boolean;
   onBack: () => void;
   onNavigate: (project: ProjectId) => void;
 }
 
 export function ExhibitPanel({
   project,
+  reducedMotion,
   onBack,
   onNavigate,
 }: ExhibitPanelProps) {
@@ -57,7 +59,14 @@ export function ExhibitPanel({
         <p className="museum-exhibit__summary">{exhibit.summary}</p>
         {exhibit.media && (
           <figure>
-            <img src={exhibit.media.src} alt={exhibit.media.alt} />
+            <img
+              src={
+                reducedMotion
+                  ? (exhibit.media.still ?? exhibit.media.src)
+                  : exhibit.media.src
+              }
+              alt={exhibit.media.alt}
+            />
             {exhibit.media.caption && (
               <figcaption>{exhibit.media.caption}</figcaption>
             )}

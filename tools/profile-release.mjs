@@ -9,12 +9,14 @@ const dist = resolve('dist');
 const projectPath = '/portfolio/';
 const mediaTypes = {
   '.css': 'text/css',
+  '.gif': 'image/gif',
   '.glb': 'model/gltf-binary',
   '.html': 'text/html',
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript',
   '.mp3': 'audio/mpeg',
   '.pdf': 'application/pdf',
+  '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm',
   '.webp': 'image/webp',
