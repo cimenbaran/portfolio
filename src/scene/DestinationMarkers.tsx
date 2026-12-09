@@ -169,7 +169,7 @@ export function DestinationMarkers({
           hit={toWorld(district, [0, floor + 3.1, front])}
           marker={toWorld(district, [0, floor + 2.25, front + 1.1])}
           size={[width, district === 'gallery' ? 9.25 : 6.25, 0.35]}
-          showMarker={!compact || district === 'gallery'}
+          showMarker
         />
       );
     });

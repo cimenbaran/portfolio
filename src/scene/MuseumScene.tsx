@@ -104,13 +104,13 @@ export function MuseumScene({
       failed.has(districtModel(nextDistrict, 'interior')));
 
   const completed = (url: string) => !!mounted[url] || failed.has(url);
-  const arrivalReady = nextDistrict
-    ? destinationReady
-    : campusRooms.every(({ url }) => completed(url));
   const hasLightweightOverview =
     ready &&
     completed(models.gallery) &&
     campusModels.every((district) => completed(districtModel(district, 'lod')));
+  const arrivalReady = nextDistrict
+    ? destinationReady
+    : hasLightweightOverview && campusRooms.every(({ url }) => completed(url));
   const refining = [...refined].some(
     (district) => !completed(districtModel(district, 'exterior')),
   );

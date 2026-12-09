@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 import {
   districtIds,
   museumLocations,
@@ -222,6 +222,73 @@ test('loads a featured district and its exhibit using touch navigation', async (
       exact: true,
     }),
   ).toBeVisible();
+});
+
+test('opens all six plaza districts by touch on a narrow iPhone', async ({
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'webkit');
+  const page = await browser.newPage({
+    ...devices['iPhone SE'],
+    baseURL,
+    reducedMotion: 'reduce',
+  });
+  try {
+    const labels = page.locator('[data-museum-district]').getByRole('button');
+    async function expectLabelsToFit() {
+      await expect(labels).toHaveCount(districtIds.length);
+      for (const label of await labels.all()) {
+        await expect(label).toBeInViewport({ ratio: 1 });
+      }
+      await expect
+        .poll(() =>
+          labels
+            .locator('.museum-spatial-marker__label')
+            .evaluateAll((elements) => {
+              const bounds = elements.map((element) =>
+                element.getBoundingClientRect(),
+              );
+              return bounds.some((first, index) =>
+                bounds
+                  .slice(index + 1)
+                  .some(
+                    (second) =>
+                      first.left < second.right &&
+                      second.left < first.right &&
+                      first.top < second.bottom &&
+                      second.top < first.bottom,
+                  ),
+              );
+            }),
+        )
+        .toBe(false);
+    }
+
+    await page.goto('/#/plaza');
+    await expect(page.locator(ready)).toHaveAttribute('data-location', 'plaza');
+    await expectLabelsToFit();
+    for (const district of districtIds) {
+      await page
+        .locator(`[data-museum-district="${district}"]`)
+        .getByRole('button')
+        .tap();
+      await expect(page.locator(ready)).toHaveAttribute(
+        'data-location',
+        district,
+      );
+      await page.getByRole('button', { name: 'Back to plaza' }).tap();
+      await expect(page.locator(ready)).toHaveAttribute(
+        'data-location',
+        'plaza',
+      );
+    }
+    const { width, height } = devices['iPhone SE'].viewport;
+    await page.setViewportSize({ width: height, height: width });
+    await expectLabelsToFit();
+  } finally {
+    await page.close();
+  }
 });
 
 test('the static HTML includes every district, project, and professional role', async ({

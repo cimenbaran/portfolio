@@ -55,7 +55,8 @@ export function introView(portrait: boolean) {
 const introMid: View = { eye: [-20.5, 6.3, 34], aim: [-1.5, 3.3, 5] };
 const introRise: View = { eye: [-28, 22, 71], aim: [-1, 3.1, 15] };
 const plaza: View = { eye: [-25, 44, 117], aim: [0, 2.1, 25], fov: 45 };
-const portraitPlaza: View = { eye: [-27, 59, 140], aim: [0, 3.4, 23], fov: 46 };
+// The higher, wider portrait shot leaves room for the outer district labels.
+const portraitPlaza: View = { eye: [-5, 141, 110], aim: [0, 3, 15], fov: 78 };
 
 export const exhibits: Partial<Record<ProjectId, Position>> = {
   exhibit: [-4.8, 4.96, -7.7],
