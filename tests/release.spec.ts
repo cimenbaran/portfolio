@@ -571,6 +571,7 @@ test('shows local project media and keeps the career exhibits text-only', async 
   ).toHaveCount(0);
 
   const files = {
+    'image-deblurring': 'image-deblurring-coursework.png',
     teknosa: 'teknosa-virtual-world.jpg',
     frostline: 'frostline-hotda-logo.png',
     education: 'ucl-logo.jpg',
@@ -602,6 +603,20 @@ test('shows local project media and keeps the career exhibits text-only', async 
     .toEqual({ path: '/assets/exhibits/gaze-eeg-demo.gif', width: 800 });
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/project/image-deblurring');
+  const results = panel.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Evaluation results', exact: true }),
+  });
+  await expect(results.locator('p')).toHaveText(
+    'The coursework evaluation recorded a PSNR of 24.0492, an SSIM of 0.5710, and an MSE of 0.0050.',
+  );
+  await expect(
+    panel.getByRole('link', { name: 'GitHub repository (access required)' }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/UCL-COMP0263-2026/coursework-2-deblurring-challenge-cimenbaran/tree/main',
+  );
+
   await page.goto('/#/project/frostline');
   await expect(
     panel.getByRole('link', { name: 'Frostline Games website' }),

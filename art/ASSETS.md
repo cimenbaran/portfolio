@@ -25,6 +25,7 @@ The case-study objects visualize project concepts. Project footage and professio
 - `gaze-eeg-demo.gif` is the original 70-frame animation supplied from LinkedIn. `gaze-eeg-demo-still.jpg` is a frame from that animation for reduced motion.
 - `ct-segmentation-scan-mask.png` and `dotspot-logo.png` are the original PNGs supplied for the CT Segmentation and DotSpot exhibits.
 - `clearframe-logo.png` is a still from the animated logo used on the company site. [ClearFrame logo source](https://github.com/cimenbaran/clearframe.co/blob/main/client/src/assets/logo128x128.gif)
+- `image-deblurring-coursework.png` is the original PNG supplied for the Image Deblurring exhibit.
 
 ## Audio
 

@@ -387,10 +387,10 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
   },
   'image-deblurring': {
     title: museumLocations['image-deblurring'].name,
-    media: installationStill(
-      'image-deblurring',
-      'Two teal pixel displays on the Image Deblurring exhibit plinth',
-    ),
+    media: {
+      src: assetUrl('exhibits/image-deblurring-coursework.png'),
+      alt: 'Two riders on horseback in a grassy field',
+    },
     summary: 'Image restoration research focused on removing blur.',
     description:
       'Deblurring asks a model to recover useful image structure after blur softens edges and fine detail. This project examines the quality of a restored image alongside the cost of the model that produces it.',
@@ -404,6 +404,10 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
       'Model Size',
     ],
     sections: [
+      {
+        title: 'Evaluation results',
+        body: 'The coursework evaluation recorded a PSNR of 24.0492, an SSIM of 0.5710, and an MSE of 0.0050.',
+      },
       {
         title: 'Evaluation',
         body: 'A paired comparison places a blurred input, the restored output, and its sharp reference side by side. PSNR and mean squared error describe pixel deviation. SSIM gives a complementary measure of structural similarity.',
@@ -422,6 +426,12 @@ export const projectContent: Record<ProjectId, MuseumExhibit> = {
       ],
       caption: 'Evaluation workflow for paired images.',
     },
+    links: [
+      {
+        label: 'GitHub repository (access required)',
+        href: 'https://github.com/UCL-COMP0263-2026/coursework-2-deblurring-challenge-cimenbaran/tree/main',
+      },
+    ],
     related: ['ct-segmentation', 'netflix-data-analysis', 'education'],
   },
   'ct-segmentation': {
