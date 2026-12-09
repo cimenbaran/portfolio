@@ -103,14 +103,12 @@ function WorldStop({
   size,
   marker,
   label,
-  showMarker,
 }: {
   destination: MuseumLocation;
   hit: Position;
   size: Position;
   marker: Position;
   label: string;
-  showMarker: boolean;
 }) {
   const navigate = useNavigation((state) => state.navigate);
   return (
@@ -126,32 +124,31 @@ function WorldStop({
         <boxGeometry args={size} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      {showMarker &&
-        (isDistrict(destination) ? (
-          <CampusLabel
-            district={destination}
-            marker={marker}
-            label={label}
-            onSelect={() => navigate(destination)}
-          />
-        ) : (
-          <Html center position={marker} zIndexRange={[4, 1]}>
-            <SpatialMarker
-              label={label}
-              onSelect={() => navigate(destination)}
-            />
-          </Html>
-        ))}
+      {isDistrict(destination) ? (
+        <CampusLabel
+          district={destination}
+          marker={marker}
+          label={label}
+          onSelect={() => navigate(destination)}
+        />
+      ) : (
+        <Html
+          center
+          position={marker}
+          className="museum-room-exhibit-marker"
+          zIndexRange={[4, 1]}
+        >
+          <SpatialMarker label={label} onSelect={() => navigate(destination)} />
+        </Html>
+      )}
     </>
   );
 }
 
 export function DestinationMarkers({
-  compact,
   exteriorReady,
   interior,
 }: {
-  compact: boolean;
   exteriorReady: (district: DistrictId) => boolean;
   interior?: Object3D;
 }) {
@@ -169,7 +166,6 @@ export function DestinationMarkers({
           hit={toWorld(district, [0, floor + 3.1, front])}
           marker={toWorld(district, [0, floor + 2.25, front + 1.1])}
           size={[width, district === 'gallery' ? 9.25 : 6.25, 0.35]}
-          showMarker
         />
       );
     });
@@ -177,7 +173,7 @@ export function DestinationMarkers({
 
   if (!isDistrict(arrived)) return null;
 
-  return districtProjects[arrived].map((project, index) => {
+  return districtProjects[arrived].map((project) => {
     const local = exhibitPosition(project, arrived);
     if (!local) return null;
     const named = interior?.getObjectByName(`EXHIBIT_${project}`);
@@ -198,7 +194,6 @@ export function DestinationMarkers({
         hit={[x, project === 'exhibit' ? y - 2 : y - 0.45, z]}
         marker={[x, y + markerOffset, z]}
         size={project === 'exhibit' ? [5.5, 3.4, 3.8] : [2.4, 2.02, 1.7]}
-        showMarker={!compact || index === 0}
       />
     );
   });

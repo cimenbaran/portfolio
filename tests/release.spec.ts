@@ -1,6 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import {
   districtIds,
+  districtProjects,
   museumLocations,
   projectIds,
 } from '../src/content/museum';
@@ -286,6 +287,69 @@ test('opens all six plaza districts by touch on a narrow iPhone', async ({
     const { width, height } = devices['iPhone SE'].viewport;
     await page.setViewportSize({ width: height, height: width });
     await expectLabelsToFit();
+  } finally {
+    await page.close();
+  }
+});
+
+test('opens every exhibit label by touch on a narrow iPhone', async ({
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'webkit');
+  test.setTimeout(75_000);
+  const page = await browser.newPage({
+    ...devices['iPhone SE'],
+    baseURL,
+    reducedMotion: 'reduce',
+  });
+
+  try {
+    await page.goto('/#/plaza');
+    const arrival = page.locator(ready);
+    await expect(arrival).toHaveAttribute('data-location', 'plaza');
+
+    for (const district of districtIds) {
+      await page
+        .locator(`[data-museum-district="${district}"]`)
+        .getByRole('button')
+        .tap();
+      await expect(arrival).toHaveAttribute('data-location', district);
+
+      const exhibits = page.getByRole('navigation', {
+        name: `Exhibits in ${museumLocations[district].name}`,
+        exact: true,
+      });
+      const projects = districtProjects[district];
+      await expect(exhibits.getByRole('button')).toHaveCount(projects.length);
+
+      for (const project of projects) {
+        const { name } = museumLocations[project];
+        const label = exhibits.getByRole('button', { name, exact: true });
+        await expect(label).toBeInViewport({ ratio: 1 });
+        await label.tap();
+        await expect(arrival).toHaveAttribute('data-location', project);
+        await expect(
+          page.getByRole('heading', { name, exact: true }),
+        ).toBeVisible();
+        await expect(exhibits).toBeHidden();
+
+        await page.getByRole('button', { name: 'Close exhibit' }).tap();
+        await expect(arrival).toHaveAttribute('data-location', district);
+      }
+
+      if (district === 'graphics') {
+        const { width, height } = devices['iPhone SE'].viewport;
+        await page.setViewportSize({ width: height, height: width });
+        for (const label of await exhibits.getByRole('button').all()) {
+          await expect(label).toBeInViewport({ ratio: 1 });
+        }
+        await page.setViewportSize({ width, height });
+      }
+
+      await page.getByRole('button', { name: 'Back to plaza' }).tap();
+      await expect(arrival).toHaveAttribute('data-location', 'plaza');
+    }
   } finally {
     await page.close();
   }

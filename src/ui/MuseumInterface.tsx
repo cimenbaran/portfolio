@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CornerUpLeft, MapPin, Mouse, Orbit, Search } from 'lucide-react';
-import { isDistrict, isProject, type DistrictId } from '../content/museum';
+import {
+  districtProjects,
+  isDistrict,
+  isProject,
+  type DistrictId,
+} from '../content/museum';
 import { ExhibitPanel } from '../exhibits/ExhibitPanel';
 import { MuseumNavigator, type NavigatorTab } from './MuseumNavigator';
 import {
@@ -204,6 +209,26 @@ export function MuseumInterface({
             </button>
           )}
         </div>
+      )}
+      {canExplore && inGallery && !overlayOpen && (
+        <nav
+          className="museum-room-exhibits"
+          aria-label={`Exhibits in ${locations[scene].name}`}
+        >
+          <ul className="museum-room-exhibits__list">
+            {districtProjects[scene].map((project) => (
+              <li key={project}>
+                <button
+                  type="button"
+                  className="museum-button"
+                  onClick={() => travel(project)}
+                >
+                  {locations[project].name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
       {canExplore && inExhibit && (
         <ExhibitPanel

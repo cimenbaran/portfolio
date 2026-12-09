@@ -227,7 +227,6 @@ export function MuseumScene({
       ))}
       <CameraDirector scenesReady={destinationReady} />
       <DestinationMarkers
-        compact={compact}
         exteriorReady={readyExterior}
         interior={currentDistrict ? interior(currentDistrict) : undefined}
       />

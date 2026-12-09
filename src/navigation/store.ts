@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { districtIds, districtProjects, isProject } from '../content/museum';
 import type { MuseumLocation } from '../content/museum';
 import { locationHref, parentOf, readLocation } from './route';
 
@@ -102,12 +103,19 @@ export const useNavigation = create<NavigationState>((set, get) => {
     },
     back: () => {
       const location = get().location;
-      const parent = parentOf(location);
+      const from = window.history.state?.museumFrom;
+      const priorDistrict = districtIds.find((district) => district === from);
+      const parent =
+        priorDistrict &&
+        isProject(location) &&
+        districtProjects[priorDistrict].includes(location)
+          ? priorDistrict
+          : parentOf(location);
       if (!parent) {
         get().skip();
         return;
       }
-      if (window.history.state?.museumFrom === parent) {
+      if (from === parent) {
         window.history.back();
       } else {
         window.history.replaceState(

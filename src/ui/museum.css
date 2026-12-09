@@ -359,6 +359,48 @@
   }
 }
 
+.museum-room-exhibits {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 680px) {
+  .museum-room-exhibit-marker {
+    display: none;
+  }
+
+  .museum-room-exhibits {
+    position: absolute;
+    inset: auto var(--museum-right-gutter)
+      max(0.75rem, calc(env(safe-area-inset-bottom) + 0.5rem))
+      var(--museum-left-gutter);
+    display: block;
+    max-inline-size: 44rem;
+    margin-inline: auto;
+  }
+
+  .museum-room-exhibits__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .museum-interface .museum-room-exhibits .museum-button {
+    justify-content: flex-start;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8125rem;
+    text-align: start;
+    white-space: normal;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .museum-room-exhibits__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .museum-dialog {
   --museum-dialog-top: max(min(8dvh, 4.5rem), env(safe-area-inset-top));
   --museum-dialog-bottom: max(0.8rem, env(safe-area-inset-bottom));
