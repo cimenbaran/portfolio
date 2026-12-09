@@ -4,6 +4,7 @@ import {
   districtProjects,
   museumLocations,
   projectIds,
+  type DistrictId,
 } from '../src/content/museum';
 
 const ready = '[data-phase="ready"]';
@@ -350,6 +351,163 @@ test('opens every exhibit label by touch on a narrow iPhone', async ({
       await page.getByRole('button', { name: 'Back to plaza' }).tap();
       await expect(arrival).toHaveAttribute('data-location', 'plaza');
     }
+  } finally {
+    await page.close();
+  }
+});
+
+test('frames the room and lets visitors look to either side in iPhone portrait', async ({
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'webkit');
+  const page = await browser.newPage({
+    ...devices['iPhone SE'],
+    baseURL,
+    reducedMotion: 'reduce',
+  });
+
+  try {
+    await page.goto(`/${museumLocations.gallery.path}`);
+    const canvas = page.locator('.museum-world-canvas canvas');
+    const arrival = page.locator(ready);
+    await expect(arrival).toHaveAttribute('data-location', 'gallery');
+    const modules = await page.evaluate(() => {
+      const resources = performance.getEntriesByType('resource');
+      const findModule = (suffix: string) =>
+        resources.find(({ name }) => new URL(name).pathname.endsWith(suffix))
+          ?.name;
+      return {
+        fiber: findModule('/@react-three_fiber.js'),
+        waypoints: findModule('/src/navigation/waypoints.ts'),
+      };
+    });
+    if (!modules.fiber || !modules.waypoints) {
+      throw new Error('The scene renderer and its waypoints were not loaded');
+    }
+    const { fiber: fiberSource, waypoints: waypointsSource } = modules;
+
+    const readCamera = (
+      positions: ReadonlyArray<readonly [number, number, number]> = [],
+    ) =>
+      canvas.evaluate(
+        async (element, { fiberSource, positions }) => {
+          const { _roots } = (await import(
+            fiberSource
+          )) as typeof import('@react-three/fiber');
+          const camera = _roots
+            .get(element as HTMLCanvasElement)
+            ?.store.getState().camera;
+          if (!camera) throw new Error('The scene camera is unavailable');
+          const direction = camera.getWorldDirection(camera.position.clone());
+          const canvasBounds = element.getBoundingClientRect();
+          const dock = document
+            .querySelector('.museum-room-exhibits')
+            ?.getBoundingClientRect();
+          return {
+            yaw: Math.atan2(direction.x, -direction.z),
+            elevation: direction.y,
+            eye: camera.position.toArray(),
+            exhibitsFit: positions.every((position) => {
+              const point = camera.position
+                .clone()
+                .fromArray(position)
+                .project(camera);
+              const y =
+                canvasBounds.top + ((1 - point.y) * canvasBounds.height) / 2;
+              return (
+                Math.abs(point.x) < 1 &&
+                Math.abs(point.y) < 1 &&
+                Math.abs(point.z) < 1 &&
+                (!dock || y < dock.top)
+              );
+            }),
+          };
+        },
+        { fiberSource, positions },
+      );
+
+    async function expectRoomFramed(district: DistrictId) {
+      await page.evaluate((path) => {
+        window.location.hash = path;
+      }, museumLocations[district].path);
+      await expect(arrival).toHaveAttribute('data-location', district);
+      const positions = await page.evaluate(
+        async ({ district, projects, waypointsSource }) => {
+          const { exhibitPosition, toWorld } = (await import(
+            waypointsSource
+          )) as typeof import('../src/navigation/waypoints');
+          return projects.flatMap((project) => {
+            const position = exhibitPosition(project, district);
+            return position ? [toWorld(district, position)] : [];
+          });
+        },
+        { district, projects: districtProjects[district], waypointsSource },
+      );
+      expect(positions.length).toBeGreaterThanOrEqual(2);
+      await expect
+        .poll(async () => (await readCamera(positions)).exhibitsFit, {
+          message: `Every physical exhibit in ${museumLocations[district].name} fits in portrait`,
+        })
+        .toBe(true);
+    }
+
+    for (const district of districtIds) await expectRoomFramed(district);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectRoomFramed('graphics');
+    await page.setViewportSize(devices['iPhone SE'].viewport);
+    await expectRoomFramed('graphics');
+
+    const center = await readCamera();
+    const bounds = await canvas.boundingBox();
+    if (!bounds) throw new Error('The room canvas is unavailable');
+    const y = bounds.y + bounds.height * 0.46;
+    const left = bounds.x + bounds.width * 0.07;
+    const right = bounds.x + bounds.width * 0.93;
+    async function drag(start: number, end: number) {
+      await canvas.evaluate(
+        (element, { start, end, y }) => {
+          if (document.elementFromPoint(start, y) !== element) {
+            throw new Error('The canvas is covered at the start of the drag');
+          }
+          const send = (type: string, x: number, buttons: number) =>
+            element.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                isPrimary: true,
+                pointerId: 1,
+                pointerType: 'touch',
+                button: type === 'pointermove' ? -1 : 0,
+                buttons,
+                clientX: x,
+                clientY: y,
+              }),
+            );
+          send('pointerdown', start, 1);
+          for (let step = 1; step <= 10; step++) {
+            send('pointermove', start + ((end - start) * step) / 10, 1);
+          }
+          send('pointerup', end, 0);
+        },
+        { start, end, y },
+      );
+    }
+    const turnedFromCenter = async () => {
+      const { yaw } = await readCamera();
+      return Math.atan2(Math.sin(yaw - center.yaw), Math.cos(yaw - center.yaw));
+    };
+
+    await drag(right, left);
+    await expect.poll(turnedFromCenter).toBeGreaterThan(0.7);
+    await drag(left, right);
+    await drag(left, right);
+    await expect.poll(turnedFromCenter).toBeLessThan(-0.7);
+    const final = await readCamera();
+    expect(final.elevation).toBeCloseTo(center.elevation, 4);
+    final.eye.forEach((coordinate, index) => {
+      expect(coordinate).toBeCloseTo(center.eye[index], 5);
+    });
+    await expect(arrival).toHaveAttribute('data-location', 'graphics');
   } finally {
     await page.close();
   }

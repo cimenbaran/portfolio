@@ -11,6 +11,8 @@ export interface View {
   fov?: number;
 }
 
+export const portraitAspect = 0.85;
+
 interface DistrictLayout {
   origin: Position;
   front: number;
@@ -85,61 +87,73 @@ export function exhibitPosition(project: ProjectId, district: DistrictId) {
   return crossLinks[district]?.[project];
 }
 
-export function locationView(
-  location: MuseumLocation,
-  portrait: boolean,
-): View {
+const landscapeRoomViews: Record<DistrictId, View> = {
+  gallery: { eye: [0.45, 3.2, 1.25], aim: [-2.25, 3.05, -8] },
+  ai: { eye: [0, 2.3, 5.11], aim: [0, 2.14, -2], fov: 54 },
+  graphics: { eye: [0, 2.45, 5.27], aim: [0, 2.04, -2], fov: 65 },
+  software: { eye: [0, 2.35, 5.15], aim: [0, 1.98, -2.3], fov: 53 },
+  product: { eye: [0, 2.27, 4.96], aim: [0, 2.06, -2.13], fov: 52 },
+  research: { eye: [0, 2.28, 5.0], aim: [0, 2.75, -1.8], fov: 57 },
+};
+
+const portraitRoomViews: Record<
+  DistrictId,
+  { eye: Position; aim: Position; horizontalFov: number }
+> = {
+  gallery: {
+    eye: [0, 3.25, 3.42],
+    aim: [0.1, 2.21, -8],
+    horizontalFov: 84,
+  },
+  ai: { eye: [0, 2.35, 5.32], aim: [0, 1.52, -2.9], horizontalFov: 70 },
+  graphics: {
+    eye: [0, 2.42, 5.36],
+    aim: [-0.04, 1.47, -2.85],
+    horizontalFov: 94,
+  },
+  software: {
+    eye: [0, 2.32, 5.36],
+    aim: [0.12, 1.66, -2.72],
+    horizontalFov: 75,
+  },
+  product: {
+    eye: [0, 2.3, 5.32],
+    aim: [0.07, 1.55, -2.9],
+    horizontalFov: 71,
+  },
+  research: { eye: [0, 2.31, 5.32], aim: [0, 1.52, -1.55], horizontalFov: 84 },
+};
+
+function roomView(district: DistrictId, aspect: number): View {
+  if (aspect >= portraitAspect)
+    return worldView(district, landscapeRoomViews[district]);
+
+  // Three.js uses vertical FOV. Hold the horizontal framing as phone height changes.
+  const { eye, aim, horizontalFov } = portraitRoomViews[district];
+  const horizontalHalfAngle = (horizontalFov * Math.PI) / 360;
+  const verticalHalfAngle = Math.atan(
+    Math.tan(horizontalHalfAngle) / Math.max(aspect, 0.4),
+  );
+  return worldView(district, {
+    eye,
+    aim,
+    fov: (verticalHalfAngle * 360) / Math.PI,
+  });
+}
+
+export function locationView(location: MuseumLocation, aspect: number): View {
+  const portrait = aspect < portraitAspect;
   if (location === 'plaza') return portrait ? portraitPlaza : plaza;
-  if (location === 'gallery') {
-    return portrait
-      ? { eye: [-1.6, 3.24, 2.5], aim: [-4.65, 3.2, -7.95], fov: 62 }
-      : { eye: [0.45, 3.2, 1.25], aim: [-2.25, 3.05, -8] };
-  }
+  if (isDistrict(location)) return roomView(location, aspect);
   if (location === 'exhibit') {
     return portrait
       ? { eye: [-1.25, 3.15, -0.9], aim: [-4.3, 3, -8.2] }
       : { eye: [0.2, 3.24, -0.79], aim: [-2.39, 3.62, -8.32] };
   }
 
-  const district = isDistrict(location)
-    ? location
-    : museumLocations[location].parent;
-  if (isDistrict(location)) {
-    const shots: Partial<Record<DistrictId, View>> = portrait
-      ? {
-          ai: { eye: [-1.1, 2.34, 5.05], aim: [-3.7, 1.9, -2.7], fov: 52 },
-          graphics: {
-            eye: [-2.65, 2.34, 5.2],
-            aim: [-5.78, 2.18, -1.5],
-            fov: 49,
-          },
-          software: {
-            eye: [-1.15, 2.37, 4.95],
-            aim: [-3.5, 2.08, -2.7],
-            fov: 49,
-          },
-          product: { eye: [-1.4, 2.36, 5.0], aim: [-3.86, 1.9, -2.8], fov: 49 },
-          research: {
-            eye: [-1.52, 2.28, 5.02],
-            aim: [-4.2, 2.15, -1.4],
-            fov: 53,
-          },
-        }
-      : {
-          ai: { eye: [0, 2.3, 5.11], aim: [0, 2.14, -2], fov: 54 },
-          graphics: { eye: [0, 2.45, 5.27], aim: [0, 2.04, -2], fov: 65 },
-          software: { eye: [0, 2.35, 5.15], aim: [0, 1.98, -2.3], fov: 53 },
-          product: { eye: [0, 2.27, 4.96], aim: [0, 2.06, -2.13], fov: 52 },
-          research: { eye: [0, 2.28, 5.0], aim: [0, 2.75, -1.8], fov: 57 },
-        };
-    return worldView(
-      district,
-      shots[district] ?? { eye: [0, 2.18, 4.05], aim: [0, 2.08, -2] },
-    );
-  }
-
+  const district = museumLocations[location].parent;
   const position = exhibits[location];
-  if (!position) return locationView(district, portrait);
+  if (!position) return roomView(district, aspect);
 
   const [x, height, z] = position;
   const bespoke: Partial<Record<ProjectId, View>> = portrait
@@ -191,7 +205,7 @@ export function introPath(portrait: boolean) {
     introView(portrait),
     introMid,
     introRise,
-    locationView('plaza', portrait),
+    portrait ? portraitPlaza : plaza,
   ];
 }
 
@@ -209,7 +223,7 @@ export function travelViews(
       museumLocations[from].kind === 'project' &&
       museumLocations[to].kind === 'project';
     return bothProjects && departure
-      ? [current, locationView(departure, false), end]
+      ? [current, worldView(departure, landscapeRoomViews[departure]), end]
       : [current, end];
   }
 

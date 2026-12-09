@@ -12,6 +12,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import type { Camera } from 'three';
 import { isDistrict } from '../content/museum';
 import type { DistrictId } from '../content/museum';
 import {
@@ -25,6 +26,7 @@ import {
   campusDistricts,
   introPath,
   locationView,
+  portraitAspect,
   travelViews,
 } from './waypoints';
 import type { View } from './waypoints';
@@ -35,13 +37,25 @@ function applyView(controls: CameraControlsImpl, view: View) {
   void controls.setLookAt(...view.eye, ...view.aim, false);
 }
 
+function applyFieldOfView(camera: Camera, fov: number) {
+  if (
+    camera instanceof PerspectiveCamera &&
+    Math.abs(camera.fov - fov) >= 0.015
+  ) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+}
+
 export function CameraDirector({ scenesReady }: { scenesReady: boolean }) {
   const controlsRef = useRef<CameraControlsImpl>(null);
   const previousPortrait = useRef<boolean | null>(null);
   const canvas = useThree((state) => state.gl.domElement);
   const inputSurface = useThree((state) => state.events.connected) ?? canvas;
   const camera = useThree((state) => state.camera);
-  const portrait = useThree(({ size }) => size.width / size.height < 0.85);
+  const getThree = useThree((state) => state.get);
+  const aspect = useThree(({ size }) => size.width / Math.max(1, size.height));
+  const portrait = aspect < portraitAspect;
   const {
     location,
     arrived,
@@ -245,16 +259,8 @@ export function CameraDirector({ scenesReady }: { scenesReady: boolean }) {
     controls.minPolarAngle = 0.05;
     controls.maxPolarAngle = Math.PI - 0.05;
 
-    const end = locationView(location, portrait);
-    const fieldOfView = (fov: number) => {
-      if (
-        !(camera instanceof PerspectiveCamera) ||
-        Math.abs(camera.fov - fov) < 0.015
-      )
-        return;
-      camera.fov = fov;
-      camera.updateProjectionMatrix();
-    };
+    const { width, height } = getThree().size;
+    const end = locationView(location, width / Math.max(1, height));
     const startingFov = camera instanceof PerspectiveCamera ? camera.fov : 47;
     const endingFov = end.fov ?? 47;
     const resized =
@@ -264,7 +270,7 @@ export function CameraDirector({ scenesReady }: { scenesReady: boolean }) {
     if (motion === 'none') {
       if (resized) {
         applyView(controls, end);
-        fieldOfView(endingFov);
+        applyFieldOfView(camera, endingFov);
       }
       if (location === 'plaza') {
         controls.setBoundary(campusOrbitBounds);
@@ -277,7 +283,7 @@ export function CameraDirector({ scenesReady }: { scenesReady: boolean }) {
     }
     if (motion === 'cut' || (arrived == null && motion !== 'intro')) {
       applyView(controls, end);
-      fieldOfView(endingFov);
+      applyFieldOfView(camera, endingFov);
       useNavigation.getState().finish(request);
       return;
     }
@@ -299,7 +305,10 @@ export function CameraDirector({ scenesReady }: { scenesReady: boolean }) {
     const progress = { value: 0 };
 
     function update() {
-      fieldOfView(MathUtils.lerp(startingFov, endingFov, progress.value));
+      applyFieldOfView(
+        camera,
+        MathUtils.lerp(startingFov, endingFov, progress.value),
+      );
       // Length-weight the long runs while reserving time for doorway shots.
       // Positions and look-at targets remain paired along the two splines.
       const distance = MathUtils.lerp(
@@ -339,7 +348,12 @@ export function CameraDirector({ scenesReady }: { scenesReady: boolean }) {
       timeline.kill();
       document.removeEventListener('visibilitychange', updateVisibility);
     };
-  }, [arrived, camera, location, motion, portrait, ready, request]);
+  }, [arrived, camera, getThree, location, motion, portrait, ready, request]);
+
+  useLayoutEffect(() => {
+    if (ready && motion === 'none' && portrait)
+      applyFieldOfView(camera, locationView(location, aspect).fov ?? 47);
+  }, [aspect, camera, location, motion, portrait, ready]);
 
   useEffect(() => {
     const controls = controlsRef.current;
@@ -366,55 +380,87 @@ export function CameraDirector({ scenesReady }: { scenesReady: boolean }) {
     }
 
     if (arrived == null || !isDistrict(arrived)) return;
-    const defaultView = locationView(arrived, portrait);
-    const origin = new Vector3(...defaultView.eye);
-    const direction = new Vector3(...defaultView.aim).sub(origin);
-    const baseYaw = Math.atan2(direction.x, -direction.z);
-    let yaw = baseYaw;
-    let pitch = 0;
-    let pointer: { id: number; x: number; y: number } | null = null;
+    const { width, height } = getThree().size;
+    const defaultView = locationView(arrived, width / Math.max(1, height));
+    const eye = new Vector3();
+    const direction = new Vector3();
+    const baseYaw = Math.atan2(
+      defaultView.aim[0] - defaultView.eye[0],
+      defaultView.eye[2] - defaultView.aim[2],
+    );
+    let drag: {
+      id: number;
+      x: number;
+      y: number;
+      yaw: number;
+      pitch: number;
+      distance: number;
+    } | null = null;
+
     const down = (event: PointerEvent) => {
-      if (event.button !== 0 || !event.isPrimary) return;
-      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (!event.isPrimary || event.button !== 0 || drag) return;
+      controls.getPosition(eye, false);
+      controls.getTarget(direction, false).sub(eye);
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        yaw: Math.atan2(direction.x, -direction.z),
+        pitch: Math.atan2(direction.y, Math.hypot(direction.x, direction.z)),
+        distance: direction.length(),
+      };
+      if (event.isTrusted && !canvas.hasPointerCapture(event.pointerId))
+        canvas.setPointerCapture(event.pointerId);
     };
+
     const move = (event: PointerEvent) => {
-      if (pointer?.id !== event.pointerId) return;
-      yaw = gsap.utils.clamp(
-        baseYaw - 0.43,
-        baseYaw + 0.43,
-        yaw + (pointer.x - event.clientX) * 0.004,
+      if (drag?.id !== event.pointerId) return;
+      const turnPerPixel = portrait
+        ? 2.2 / Math.max(1, canvas.clientWidth)
+        : 0.004;
+      const yaw = drag.yaw + (drag.x - event.clientX) * turnPerPixel;
+      drag.yaw = portrait
+        ? yaw
+        : MathUtils.clamp(yaw, baseYaw - 0.43, baseYaw + 0.43);
+      drag.pitch = MathUtils.clamp(
+        drag.pitch + (event.clientY - drag.y) * 0.003,
+        portrait ? -0.68 : -0.23,
+        portrait ? 0.58 : 0.26,
       );
-      pitch = gsap.utils.clamp(
-        -0.23,
-        0.26,
-        pitch + (event.clientY - pointer.y) * 0.003,
-      );
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      const horizontal = drag.distance * Math.cos(drag.pitch);
       void controls.setLookAt(
-        origin.x,
-        origin.y,
-        origin.z,
-        origin.x + Math.sin(yaw) * 8,
-        origin.y + pitch * 8,
-        origin.z - Math.cos(yaw) * 8,
+        eye.x,
+        eye.y,
+        eye.z,
+        eye.x + Math.sin(drag.yaw) * horizontal,
+        eye.y + Math.sin(drag.pitch) * drag.distance,
+        eye.z - Math.cos(drag.yaw) * horizontal,
         false,
       );
     };
-    const up = () => {
-      pointer = null;
+    const up = (event: PointerEvent) => {
+      if (drag?.id === event.pointerId) drag = null;
+    };
+    const blur = () => {
+      drag = null;
     };
     canvas.addEventListener('pointerdown', down);
+    canvas.addEventListener('lostpointercapture', up);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
+    window.addEventListener('blur', blur);
     return () => {
       canvas.removeEventListener('pointerdown', down);
+      canvas.removeEventListener('lostpointercapture', up);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
+      window.removeEventListener('blur', blur);
     };
-  }, [arrived, canExplore, canvas, portrait, showPlaza]);
+  }, [arrived, canExplore, canvas, getThree, portrait, showPlaza]);
 
   return (
     <CameraControls
