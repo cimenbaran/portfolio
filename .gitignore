@@ -1,4 +1,11 @@
+.DS_Store
 node_modules/
 dist/
-.env
-.env.local
+playwright-report/
+test-results/
+coverage/
+*.tsbuildinfo
+__pycache__/
+artifacts/raw/
+/output/
+/references/

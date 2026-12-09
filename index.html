@@ -1,51 +1,36 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baran Çimen — Portfolio</title>
-  <link rel="stylesheet" href="/src/style.css" />
-</head>
-<body>
-  <canvas id="canvas"></canvas>
-
-  <!-- Intro splash -->
-  <div id="intro">
-    <div class="intro-inner">
-      <h1>Baran Çimen</h1>
-      <p>Software Engineer &amp; Graphics Specialist</p>
-      <button id="intro-enter">Explore World</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#141c25" />
+    <meta
+      name="description"
+      content="Explore Baran Çimen’s interactive engineering portfolio. Visit the Central Gallery to see how the museum was designed, modeled in Blender, and rendered in real time."
+    />
+    <meta property="og:title" content="The Engineering Museum — Baran Çimen" />
+    <meta
+      property="og:description"
+      content="An interactive portfolio and exhibition about the design and engineering of a real-time architectural environment."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./museum.svg" />
+    <title>The Engineering Museum — Baran Çimen</title>
+  </head>
+  <body>
+    <div id="root">
+      <main>
+        <h1>The Engineering Museum</h1>
+        <p>
+          An interactive portfolio by Baran Çimen, a software engineer working
+          in computer graphics and game development.
+        </p>
+        <!-- MUSEUM_EXHIBITIONS -->
+      </main>
     </div>
-  </div>
-
-  <!-- Hover label -->
-  <div id="hover-label"></div>
-
-  <!-- Bottom nav -->
-  <nav id="zone-nav">
-    <button data-zone="hub">About</button>
-    <button data-zone="gameStudio">Game Dev</button>
-    <button data-zone="startup">Startup</button>
-    <button data-zone="enterprise">Enterprise</button>
-    <button data-zone="academia">Academia</button>
-  </nav>
-
-  <!-- Info panel -->
-  <aside id="panel" class="panel--hidden">
-    <button id="panel-close" aria-label="Close">✕</button>
-    <div class="panel-header">
-      <div class="panel-zone-dot" id="panel-dot"></div>
-      <div>
-        <h2 id="panel-title"></h2>
-        <p id="panel-subtitle"></p>
-      </div>
-    </div>
-    <div id="panel-body"></div>
-  </aside>
-
-  <!-- Toast notification -->
-  <div id="toast"></div>
-
-  <script type="module" src="/src/main.js"></script>
-</body>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

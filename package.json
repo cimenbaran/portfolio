@@ -1,16 +1,52 @@
 {
-  "name": "baran-portfolio",
-  "version": "1.0.0",
+  "name": "the-engineering-museum",
+  "private": true,
+  "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "assets:build": "node tools/build-assets.mjs",
+    "assets:environment": "node tools/fetch-environment.mjs",
+    "profile": "node tools/profile-release.mjs"
   },
   "dependencies": {
-    "three": "^0.165.0"
+    "@fontsource-variable/inter": "5.3.1",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "gsap": "3.15.1",
+    "lucide-react": "1.89.0",
+    "postprocessing": "6.39.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "three": "0.183.2",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
-    "vite": "^5.3.0"
+    "@eslint/js": "9.39.5",
+    "@gltf-transform/cli": "4.5.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.10.13",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.183.1",
+    "@vitejs/plugin-react": "5.2.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "7.0.1",
+    "globals": "16.5.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "7.3.8",
+    "vitest": "4.1.8"
   }
 }

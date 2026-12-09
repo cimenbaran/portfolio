@@ -1,0 +1,52 @@
+name: Verify and package museum
+
+on:
+  pull_request:
+  push:
+    branches: ['codex/**']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this reviewed build to the repository’s GitHub Pages site
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: museum-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

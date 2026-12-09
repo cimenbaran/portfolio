@@ -1,0 +1,386 @@
+import { expect, test } from '@playwright/test';
+import {
+  districtIds,
+  museumLocations,
+  projectIds,
+} from '../src/content/museum';
+
+const ready = '[data-phase="ready"]';
+
+test('loads all six physical galleries and their authored projects', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chrome');
+  test.setTimeout(75_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const location of [...districtIds, ...projectIds]) {
+    const { path, name } = museumLocations[location];
+    await page.evaluate((hash) => {
+      window.location.hash = hash;
+    }, path);
+    await expect(page.locator(ready)).toHaveAttribute(
+      'data-location',
+      location,
+    );
+    await expect(
+      page.getByRole('heading', { name, exact: true }),
+    ).toBeVisible();
+  }
+});
+
+test('shows the full campus after the intro without opening a gallery', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chrome');
+  const lightweight = new Set<string>();
+  const upgrades = new Set<string>();
+  let upgrading = 0;
+  let concurrentUpgrades = 0;
+  const detail = /\/district-[^/]+-exterior\.glb$/;
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (/\/district-[^/]+-lod\.glb$/.test(pathname)) lightweight.add(pathname);
+    if (!detail.test(pathname)) return;
+    upgrades.add(pathname);
+    concurrentUpgrades = Math.max(concurrentUpgrades, ++upgrading);
+  });
+  page.on('requestfinished', (request) => {
+    if (detail.test(new URL(request.url()).pathname)) upgrading -= 1;
+  });
+  await page.goto('/');
+  await expect(page.locator('[data-phase="intro"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect.poll(() => lightweight.size).toBe(5);
+  expect(upgrades.size).toBe(0);
+  await expect(page.locator(ready)).toHaveAttribute('data-location', 'plaza', {
+    timeout: 15_000,
+  });
+  await expect(page.locator('.museum-spatial-marker')).toHaveCount(6);
+  await expect.poll(() => upgrades.size, { timeout: 15_000 }).toBe(5);
+  expect(concurrentUpgrades).toBe(1);
+});
+
+test('uses the same museum on supported desktop browsers', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile-chrome');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/project/gaze-eeg');
+  await expect(page.getByRole('heading', { name: /gaze.+eeg/i })).toBeVisible({
+    timeout: 25_000,
+  });
+  await expect(page.locator(ready)).toHaveAttribute(
+    'data-location',
+    'gaze-eeg',
+  );
+  const masthead = page.getByRole('navigation', { name: 'Museum tools' });
+  await expect(masthead.getByRole('button')).toHaveCount(1);
+  const search = masthead.getByRole('button', { name: 'Search', exact: true });
+  await search.click();
+  const dialog = page.getByRole('dialog', { name: 'Explore the museum' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('combobox')).toBeFocused();
+  const rail = dialog.getByRole('list', { name: 'Swipeable museum sections' });
+  await expect(rail.locator(':scope > li')).toHaveCount(6);
+  const museum = dialog.getByRole('tab', { name: 'Museum', exact: true });
+  await expect(museum).toHaveAttribute('aria-selected', 'true');
+  await museum.focus();
+  await museum.press('ArrowRight');
+  const about = dialog.getByRole('tab', { name: 'About me' });
+  await expect(about).toBeFocused();
+  await expect(about).toHaveAttribute('aria-selected', 'true');
+  const profile = dialog.getByRole('tabpanel', { name: 'About me' });
+  await expect(
+    profile.getByRole('heading', { name: 'Baran Çimen' }),
+  ).toBeVisible();
+  await expect(profile.getByRole('link')).toHaveCount(3);
+  for (const name of ['LinkedIn', 'GitHub', 'Email']) {
+    await expect(
+      profile.getByRole('link', { name, exact: true }),
+    ).toBeVisible();
+  }
+  const history = profile.getByRole('region', { name: 'Work experience' });
+  await expect(history.getByRole('listitem')).toHaveCount(7);
+  await expect(
+    history.getByText('Magnolia Games', { exact: true }),
+  ).toBeVisible();
+  await history.getByRole('button', { name: 'View full history' }).click();
+  await expect(page.locator(ready)).toHaveAttribute(
+    'data-location',
+    'professional-history',
+  );
+  await expect(
+    page.getByRole('heading', {
+      name: 'Magnolia Games · Junior Game Developer',
+    }),
+  ).toBeVisible();
+  await search.click();
+  await page.keyboard.press('Control+k');
+  await expect(dialog.getByRole('combobox')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(search).toBeFocused();
+});
+
+test('opens a project via keyboard search and returns to the originating district', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chrome');
+  await page.goto('/#/district/software');
+  await expect(page.locator(ready)).toHaveAttribute(
+    'data-location',
+    'software',
+  );
+  const search = page.getByRole('button', { name: 'Search', exact: true });
+  await search.focus();
+  await page.keyboard.press('Control+k');
+  const field = page.getByRole('combobox');
+  await expect(field).toBeFocused();
+  const rail = page.getByRole('list', { name: 'Swipeable museum sections' });
+  const offset = () => rail.evaluate((element) => element.scrollLeft);
+  const previous = page.getByRole('button', {
+    name: 'Previous museum section',
+  });
+  await expect(previous).toBeEnabled();
+  const origin = await offset();
+  await previous.click();
+  await expect.poll(offset).toBeLessThan(origin - 100);
+  const previousSection = await offset();
+  await rail.focus();
+  await rail.press('ArrowRight');
+  await expect.poll(offset).toBeGreaterThan(previousSection + 100);
+  await field.fill('Prototype marketplace');
+  await expect(page.getByRole('option', { name: 'DotSpot' })).toBeVisible();
+  await field.press('Enter');
+  await expect(page.locator(ready)).toHaveAttribute(
+    'data-location',
+    'dotspot',
+    { timeout: 15_000 },
+  );
+  await page.goBack();
+  await expect(page.locator(ready)).toHaveAttribute(
+    'data-location',
+    'software',
+    { timeout: 15_000 },
+  );
+});
+
+test('loads a featured district and its exhibit using touch navigation', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chrome');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?focus=ai');
+  await expect(page.locator(ready)).toHaveAttribute('data-location', 'plaza');
+  await page.getByRole('button', { name: 'Search', exact: true }).tap();
+  const route = page.getByRole('list', {
+    name: 'Swipeable museum sections',
+  });
+  await expect(
+    route.getByRole('button', { name: museumLocations.ai.name }),
+  ).toBeInViewport({ ratio: 0.85 });
+  const scrollOffset = await route.evaluate((element) => element.scrollLeft);
+  const track = await route.boundingBox();
+  if (!track) throw new Error('The touch destination rail is missing');
+  const cdp = await page.context().newCDPSession(page);
+  const x = track.x + track.width - 42;
+  const y = track.y + track.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x, y }],
+  });
+  for (let step = 1; step <= 12; step++) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: x - step * 22, y }],
+    });
+    await page.waitForTimeout(17);
+  }
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+  await expect
+    .poll(() => route.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(scrollOffset + 100);
+  const graphics = route.getByRole('button', {
+    name: museumLocations.graphics.name,
+  });
+  await expect(graphics).toBeInViewport({ ratio: 0.6 });
+  await graphics.tap();
+  await expect(page.locator(ready)).toHaveAttribute(
+    'data-location',
+    'graphics',
+  );
+  await page.getByRole('button', { name: 'Search', exact: true }).tap();
+  await route.getByRole('button', { name: museumLocations.teknosa.name }).tap();
+  await expect(
+    page.getByRole('heading', {
+      name: museumLocations.teknosa.name,
+      exact: true,
+    }),
+  ).toBeVisible();
+});
+
+test('the static HTML includes every district, project, and professional role', async ({
+  request,
+}) => {
+  const response = await request.get('/');
+  expect(response.ok()).toBe(true);
+  const html = await response.text();
+  expect(projectIds).toHaveLength(18);
+  for (const location of [...districtIds, ...projectIds]) {
+    expect(html).toContain(museumLocations[location].path);
+  }
+  for (const role of [
+    'Co-Founder &amp; Software Engineer',
+    'Unity &amp; Unreal Engine Developer',
+    'Unreal Engine Developer',
+    'Associate Software Developer',
+    'Junior Game Developer',
+    'Software Engineer · KocFinans',
+    'Learning Assistant',
+  ]) {
+    expect(html).toContain(role);
+  }
+});
+
+test('keeps the landscape masthead inside both display cutouts', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chrome');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  const cdp = await page.context().newCDPSession(page);
+  await page.goto('/#/plaza');
+  const masthead = page.locator('.museum-masthead');
+  const search = page.getByRole('button', {
+    name: 'Search',
+    exact: true,
+  });
+  const brand = masthead.locator('.museum-brand');
+
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+    insets: { left: 54, right: 48 },
+  });
+  await expect(masthead).toHaveCSS('padding-left', '54px');
+  await expect(masthead).toHaveCSS('padding-right', '48px');
+  const searchEdge = await search.evaluate(
+    (element) => element.getBoundingClientRect().right,
+  );
+  const brandEdge = await brand.evaluate(
+    (element) => element.getBoundingClientRect().left,
+  );
+  expect(searchEdge).toBeLessThanOrEqual(796);
+  expect(brandEdge).toBeGreaterThanOrEqual(54);
+
+  await search.tap();
+  const dialog = page.getByRole('dialog', { name: 'Explore the museum' });
+  const bounds = await dialog.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(54);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(796);
+
+  await page.keyboard.press('Escape');
+  await page.goto('/#/project/making-of-the-museum');
+  const exhibit = page.getByRole('complementary', {
+    name: museumLocations.exhibit.name,
+  });
+  await expect(exhibit).toBeVisible();
+  const exhibitBounds = await exhibit.boundingBox();
+  expect(exhibitBounds).not.toBeNull();
+  expect(exhibitBounds!.x).toBeGreaterThanOrEqual(54);
+  expect(exhibitBounds!.x + exhibitBounds!.width).toBeLessThanOrEqual(796);
+
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+    insets: { left: 0, right: 0 },
+  });
+  await expect(masthead).toHaveCSS('padding-left', '16px');
+  await expect(masthead).toHaveCSS('padding-right', '16px');
+});
+
+test('uses the same CV entry in the HTML shell and About exhibit', async ({
+  browser,
+  page,
+  baseURL,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chrome');
+  const noScript = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+  });
+  let expected: { label: string; href: string; downloads: boolean };
+  let entryUrl: string;
+
+  try {
+    const shell = await noScript.newPage();
+    await shell.goto('./');
+    const link = shell.getByRole('link', { name: /^(Request|Download) CV$/ });
+    await expect(link).toBeVisible();
+    expected = await link.evaluate((element) => {
+      const anchor = element as HTMLAnchorElement;
+      return {
+        label: anchor.textContent!.trim(),
+        href: anchor.href,
+        downloads: anchor.hasAttribute('download'),
+      };
+    });
+    entryUrl = await shell
+      .locator('script[type="module"][src]')
+      .last()
+      .evaluate((element) => (element as HTMLScriptElement).src);
+  } finally {
+    await noScript.close();
+  }
+
+  if (expected.downloads) {
+    expect(expected.label).toEqual('Download CV');
+    expect(expected.href).toEqual(new URL('cv/baran-cimen.pdf', baseURL).href);
+  } else {
+    expect(expected).toEqual({
+      label: 'Request CV',
+      href: 'mailto:cimenbaran@gmail.com?subject=CV%20request',
+      downloads: false,
+    });
+  }
+
+  const verifyLink = async (link: ReturnType<typeof page.getByRole>) => {
+    await expect(link).toBeVisible();
+    const attributes = await link.evaluate((element) => {
+      const anchor = element as HTMLAnchorElement;
+      return { href: anchor.href, downloads: anchor.hasAttribute('download') };
+    });
+    expect(attributes).toEqual({
+      href: expected.href,
+      downloads: expected.downloads,
+    });
+  };
+
+  await page.route('**/assets/exterior.glb*', (route) => route.abort());
+  const [entry] = await Promise.all([
+    page.waitForResponse((response) => response.url() === entryUrl),
+    page.goto('./#/project/about'),
+  ]);
+  expect(
+    entry.ok(),
+    'The museum entry script should load from the deployment base',
+  ).toBe(true);
+  expect(
+    entry.headers()['content-type'],
+    'The museum entry script should be served as JavaScript',
+  ).toMatch(/(?:java|ecma)script/i);
+  const about = page.getByRole('region', { name: 'Exhibit case study' });
+  const link = about.getByRole('link', { name: expected.label });
+  await verifyLink(link);
+  if (expected.downloads) {
+    await link.focus();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      link.press('Enter'),
+    ]);
+    expect(download.suggestedFilename()).toEqual('baran-cimen.pdf');
+    expect(await download.failure()).toBeNull();
+  }
+});

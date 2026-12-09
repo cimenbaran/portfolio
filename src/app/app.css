@@ -1,0 +1,65 @@
+:root {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  color: #f4f3ee;
+  color-scheme: dark;
+  background: #141c25;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 290px;
+  margin: 0;
+}
+
+.museum-app {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.museum-background,
+.museum-background__poster,
+.museum-background__live {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.museum-background {
+  background: linear-gradient(160deg, #293a4b 0%, #202b37 46%, #131a21 89%);
+}
+
+.museum-background__poster {
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.museum-background__live {
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+[data-renderer='available'] .museum-background__live {
+  opacity: 1;
+}
+.museum-world-canvas canvas {
+  touch-action: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .museum-background__live {
+    transition-duration: 0ms;
+  }
+}

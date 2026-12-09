@@ -1,0 +1,6 @@
+dist/
+public/
+references/
+artifacts/
+package-lock.json
+DESIGN.md
